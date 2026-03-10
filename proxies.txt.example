@@ -1,0 +1,4 @@
+# One proxy URL per line. Comment lines (starting with #) and empty lines are ignored.
+# http://user:pass@ip:port
+# http://ip:port
+# https://proxy.example.com:8080
