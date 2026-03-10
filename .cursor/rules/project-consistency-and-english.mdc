@@ -1,0 +1,40 @@
+---
+description: Padrão de projeto consistente, nomenclatura comum e uso obrigatório de inglês
+alwaysApply: true
+---
+
+# Project consistency and English-only
+
+Keep a consistent project pattern, use a common naming convention, and **always use English** for code, comments, documentation, and commit messages.
+
+## Language
+
+- **Code**: Identifiers (variables, functions, types, packages), file and folder names must be in English.
+- **Comments and docs**: Write in English (README, docstrings, inline comments, API docs).
+- **Commits and PRs**: Messages and descriptions in English.
+
+```go
+// ❌ BAD
+func buscarUsuario(id int) (*Usuario, error)
+var listaDeProdutos []Produto
+// processa o pedido
+
+// ✅ GOOD
+func fetchUser(id int) (*User, error)
+var productList []Product
+// process the order
+```
+
+## Naming conventions
+
+- **Files**: `snake_case` (e.g. `user_service.go`, `http_client.go`).
+- **Packages**: short, lowercase, single-word when possible (e.g. `user`, `http`, `config`).
+- **Exported names**: `PascalCase` (types, functions, constants).
+- **Unexported names**: `camelCase` or `snake_case` per project style; pick one and stick to it.
+- **Interfaces**: either noun (`Reader`, `Writer`) or `-er` suffix (`Fetcher`, `Parser`).
+- **Constants**: `PascalCase` for exported, `camelCase` or `UPPER_SNAKE` for unexported; be consistent in the same file/package.
+
+## Consistency
+
+- Follow the same patterns already used in the codebase (error handling, structure, style).
+- New code should match existing naming and layout; when in doubt, mirror a similar existing file or package.
