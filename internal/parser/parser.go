@@ -1,6 +1,8 @@
 package parser
 
 import (
+	"fmt"
+	"strconv"
 	"time"
 
 	"github.com/gustavo/goscrap/internal/cnpja"
@@ -12,37 +14,47 @@ const dataSourceCNPJa = "cnpja"
 // OfficeToCompanyRaw maps the CNPJa API office response to Stage 1 CompanyRaw (before geocoding).
 func OfficeToCompanyRaw(r *cnpja.OfficeResponse) model.CompanyRaw {
 	raw := model.CompanyRaw{
-		DataSource: dataSourceCNPJa,
+		DataSource:  dataSourceCNPJa,
 		CollectedAt: time.Now().UTC(),
 	}
 	if r == nil {
 		return raw
 	}
 	raw.CNPJ = r.TaxId
-	raw.LegalName = r.RazaoSocial
-	raw.TradeName = r.NomeFantasia
-	raw.RegistrationStatus = r.SituacaoCadastral
-	raw.OpeningDate = r.DataAbertura
-	raw.Phones = append([]string(nil), r.Telefones...)
-	if r.Email != "" {
-		raw.Emails = []string{r.Email}
+	if r.Company != nil {
+		raw.LegalName = r.Company.Name
 	}
-	if r.MainCnae != nil {
-		raw.MainCNAE = r.MainCnae.Code
+	if r.Alias != nil && *r.Alias != "" {
+		raw.TradeName = *r.Alias
 	}
-	for _, s := range r.CnaeSecundarios {
-		if s.Code != "" {
-			raw.SecondaryCNAEs = append(raw.SecondaryCNAEs, s.Code)
+	if r.Status != nil {
+		raw.RegistrationStatus = r.Status.Text
+	}
+	raw.OpeningDate = r.Founded
+	for _, p := range r.Phones {
+		if p.Area != "" || p.Number != "" {
+			raw.Phones = append(raw.Phones, fmt.Sprintf("%s%s", p.Area, p.Number))
 		}
 	}
+	for _, e := range r.Emails {
+		if e.Address != "" {
+			raw.Emails = append(raw.Emails, e.Address)
+		}
+	}
+	if r.MainActivity != nil {
+		raw.MainCNAE = strconv.Itoa(r.MainActivity.Id)
+	}
+	for _, a := range r.SideActivities {
+		raw.SecondaryCNAEs = append(raw.SecondaryCNAEs, strconv.Itoa(a.Id))
+	}
 	if r.Address != nil {
-		raw.Street = r.Address.Logradouro
-		raw.Number = r.Address.Numero
-		raw.District = r.Address.Bairro
-		raw.City = r.Address.Municipio
-		raw.State = r.Address.Uf
-		raw.PostalCode = r.Address.Cep
-		raw.FullAddress = buildFullAddress(r.Address.Logradouro, r.Address.Numero, r.Address.Bairro, r.Address.Municipio, r.Address.Uf, r.Address.Cep)
+		raw.Street = r.Address.Street
+		raw.Number = r.Address.Number
+		raw.District = r.Address.District
+		raw.City = r.Address.City
+		raw.State = r.Address.State
+		raw.PostalCode = r.Address.Zip
+		raw.FullAddress = buildFullAddress(r.Address.Street, r.Address.Number, r.Address.District, r.Address.City, r.Address.State, r.Address.Zip)
 	}
 	return raw
 }
@@ -112,22 +124,31 @@ func OfficeToCompany(r *cnpja.OfficeResponse) *model.Company {
 	if r == nil {
 		return &model.Company{}
 	}
+	legalName := ""
+	if r.Company != nil {
+		legalName = r.Company.Name
+	}
+	tradeName := ""
+	if r.Alias != nil {
+		tradeName = *r.Alias
+	}
 	c := &model.Company{
 		Cnpj:  r.TaxId,
-		Nome:  firstNonEmpty(r.NomeFantasia, r.RazaoSocial),
-		Email: r.Email,
+		Nome:  firstNonEmpty(tradeName, legalName),
 	}
-	if len(r.Telefones) > 0 {
-		c.Telefone = r.Telefones[0]
+	if len(r.Emails) > 0 && r.Emails[0].Address != "" {
+		c.Email = r.Emails[0].Address
+	}
+	if len(r.Phones) > 0 {
+		p := r.Phones[0]
+		c.Telefone = fmt.Sprintf("%s%s", p.Area, p.Number)
 	}
 	if r.Address != nil {
-		c.Logradouro = r.Address.Logradouro
-		c.Numero = r.Address.Numero
-		c.Cidade = r.Address.Municipio
-		c.Estado = r.Address.Uf
+		c.Logradouro = r.Address.Street
+		c.Numero = r.Address.Number
+		c.Cidade = r.Address.City
+		c.Estado = r.Address.State
 	}
-	c.Latitude = r.Latitude
-	c.Longitude = r.Longitude
 	return c
 }
 

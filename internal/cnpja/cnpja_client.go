@@ -26,27 +26,73 @@ type ctxKey int
 const proxyURLCtxKey ctxKey = 0
 
 // OfficeResponse represents the API response for GET /office/{cnpj}.
+// Structure matches the real CNPJa API (see https://api.cnpja.com/docs).
 type OfficeResponse struct {
-	TaxId        string   `json:"taxId"`
-	RazaoSocial  string   `json:"razaoSocial"`
-	NomeFantasia string   `json:"nomeFantasia"`
-	Email        string   `json:"email"`
-	Telefones    []string `json:"telefones"`
-	Address      *struct {
-		Logradouro string `json:"logradouro"`
-		Numero     string `json:"numero"`
-		Bairro     string `json:"bairro"`
-		Cep        string `json:"cep"`
-		Municipio  string `json:"municipio"`
-		Uf         string `json:"uf"`
+	Updated  string  `json:"updated"`
+	TaxId    string  `json:"taxId"`
+	Alias    *string `json:"alias"`
+	Founded  string  `json:"founded"`
+	Head     bool    `json:"head"`
+	Company  *struct {
+		Id     int    `json:"id"`
+		Name   string `json:"name"`
+		Equity int    `json:"equity"`
+		Nature *struct {
+			Id   int    `json:"id"`
+			Text string `json:"text"`
+		} `json:"nature"`
+		Size *struct {
+			Id       int    `json:"id"`
+			Acronym  string `json:"acronym"`
+			Text     string `json:"text"`
+		} `json:"size"`
+		Simples *struct {
+			Optant bool   `json:"optant"`
+			Since  string `json:"since"`
+		} `json:"simples"`
+		Simei *struct {
+			Optant bool   `json:"optant"`
+			Since  string `json:"since"`
+		} `json:"simei"`
+	} `json:"company"`
+	StatusDate string `json:"statusDate"`
+	Status     *struct {
+		Id   int    `json:"id"`
+		Text string `json:"text"`
+	} `json:"status"`
+	Address *struct {
+		Municipality int    `json:"municipality"`
+		Street       string `json:"street"`
+		Number       string `json:"number"`
+		District     string `json:"district"`
+		City         string `json:"city"`
+		State        string `json:"state"`
+		Details      string `json:"details"`
+		Zip          string `json:"zip"`
+		Country      *struct {
+			Id   int    `json:"id"`
+			Name string `json:"name"`
+		} `json:"country"`
 	} `json:"address"`
-	MainCnae            *struct{ Code string `json:"code"` } `json:"mainCnae"`
-	CnaeSecundarios     []struct{ Code string `json:"code"` } `json:"cnaeSecundarios"`
-	SituacaoCadastral   string `json:"situacaoCadastral"`
-	DataSituacaoCadastral string `json:"dataSituacaoCadastral"`
-	DataAbertura        string `json:"dataAbertura"`
-	Latitude            string `json:"latitude"`
-	Longitude           string `json:"longitude"`
+	MainActivity *struct {
+		Id   int    `json:"id"`
+		Text string `json:"text"`
+	} `json:"mainActivity"`
+	Phones []struct {
+		Type   string `json:"type"`
+		Area   string `json:"area"`
+		Number string `json:"number"`
+	} `json:"phones"`
+	Emails []struct {
+		Ownership string `json:"ownership"`
+		Address   string `json:"address"`
+		Domain    string `json:"domain"`
+	} `json:"emails"`
+	SideActivities []struct {
+		Id   int    `json:"id"`
+		Text string `json:"text"`
+	} `json:"sideActivities"`
+	Suframa []interface{} `json:"suframa"`
 }
 
 // Client calls the CNPJa API with rate limiting, retries, and optional proxy/UA rotation.
