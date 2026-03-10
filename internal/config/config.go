@@ -52,15 +52,19 @@ func Load() (*Config, error) {
 	var baseURL string
 	var workers int
 	var reqPerSec float64
+	var pipelineTimeoutDefault time.Duration
 	if apiKey == "" {
 		baseURL = strings.TrimSuffix(getEnv("API_BASE_URL", DefaultBaseURLFree), "/")
 		workers = getEnvInt("WORKERS", 2)
 		// 5 requests per minute = 5/60 per second
 		reqPerSec = getEnvFloat("REQUESTS_PER_SECOND", float64(FreeAPIRequestsPerMinute)/60.0)
+		// Free API is very slow (5 req/min per IP); default pipeline timeout must be large.
+		pipelineTimeoutDefault = 30 * time.Minute
 	} else {
 		baseURL = strings.TrimSuffix(getEnv("API_BASE_URL", DefaultBaseURLCommercial), "/")
 		workers = getEnvInt("WORKERS", 10)
 		reqPerSec = getEnvFloat("REQUESTS_PER_SECOND", 5)
+		pipelineTimeoutDefault = 5 * time.Minute
 	}
 
 	c := &Config{
@@ -72,7 +76,7 @@ func Load() (*Config, error) {
 		Workers:           workers,
 		RequestsPerSecond: reqPerSec,
 		RequestTimeout:    getEnvDuration("REQUEST_TIMEOUT", 30*time.Second),
-		PipelineTimeout:   getEnvDuration("PIPELINE_TIMEOUT", 2*time.Minute),
+		PipelineTimeout:   getEnvDuration("PIPELINE_TIMEOUT", pipelineTimeoutDefault),
 		DataDir:           getEnv("DATA_DIR", "data"),
 		StorageBackend:    getEnv("STORAGE_BACKEND", "csv"),
 	}
