@@ -1,0 +1,16 @@
+# Environment and secrets
+.env
+
+# Input and config data
+cnpjs.txt
+proxies.txt
+
+# Output and generated data
+data/
+var/
+*.duckdb
+*.csv
+*.json
+
+# Build artifacts
+bin/
